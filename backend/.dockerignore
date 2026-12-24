@@ -1,0 +1,9 @@
+# 敏感配置与运行时产物不入镜像
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+uploads/
+.idea/
+.vscode/

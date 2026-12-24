@@ -1,0 +1,35 @@
+<view class="container">
+  <view class="card">
+    <view class="tabs">
+      <view class="tab {{mode==='name'?'active':''}}" data-mode="name" bindtap="setMode">按名称</view>
+      <view class="tab {{mode==='describe'?'active':''}}" data-mode="describe" bindtap="setMode">按描述</view>
+    </view>
+    <input class="input" placeholder="{{mode==='name' ? '输入物种名，如：英短、柯基' : '描述外貌，如：黄白色短毛竖耳圆脸小型犬'}}" value="{{input}}" bindinput="onInput" />
+    <button class="btn-primary" bindtap="search" loading="{{loading}}">查询</button>
+  </view>
+
+  <!-- 名称查询结果 -->
+  <view class="card" wx:if="{{result}}">
+    <view class="section-title">{{result.species_name}}</view>
+    <image wx:if="{{result.image_url}}" src="{{result.image_url}}" mode="widthFix" class="detail-img" />
+    <view class="field"><text class="label">外貌特点</text>{{result.appearance_desc}}</view>
+    <view class="field"><text class="label">性格特点</text>{{result.characteristics}}</view>
+    <view class="field"><text class="label">生活习性</text>{{result.habits}}</view>
+    <view class="field"><text class="label">适合人群</text>{{result.suitable_owner}}</view>
+    <view class="field" wx:if="{{result.care_tips}}"><text class="label">饲养注意</text>{{result.care_tips}}</view>
+    <button class="btn-primary" size="mini" bindtap="fav" data-id="{{result.id}}">收藏该物种</button>
+  </view>
+
+  <!-- 描述查询候选 -->
+  <block wx:if="{{candidates.length}}">
+    <view class="text-muted" wx:if="{{keywords}}">检索词：{{keywords}}</view>
+    <view class="cand card" wx:for="{{candidates}}" wx:key="id">
+      <image src="{{item.image_url}}" mode="aspectFill" class="cand-img" />
+      <view class="cand-info">
+        <view class="cand-name">{{item.species_name}}</view>
+        <view class="text-muted">{{item.appearance_desc}}</view>
+        <button class="btn-primary" size="mini" bindtap="fav" data-id="{{item.id}}">收藏</button>
+      </view>
+    </view>
+  </block>
+</view>

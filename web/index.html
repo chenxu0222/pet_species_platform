@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>猫狗识别 · 宠物店平台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🐾 宠物识别</div>
+    <nav class="tabs">
+      <button class="tab active" data-page="recognize">识别</button>
+      <button class="tab" data-page="species">查询</button>
+      <button class="tab" data-page="store">店铺</button>
+      <button class="tab" data-page="mine">我的</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 识别 -->
+    <section id="page-recognize" class="page active">
+      <div class="card">
+        <h2>上传宠物图片</h2>
+        <input type="file" id="fileInput" accept="image/*">
+        <img id="preview" class="preview hidden" alt="预览">
+        <button id="btnRecognize" class="btn-primary">开始识别</button>
+      </div>
+      <div class="card hidden" id="recogResult">
+        <h3 id="recogSpecies"></h3>
+        <div id="recogText" class="result-text"></div>
+      </div>
+    </section>
+
+    <!-- 查询 -->
+    <section id="page-species" class="page">
+      <div class="card">
+        <div class="seg">
+          <button class="seg-btn active" data-mode="name">按名称</button>
+          <button class="seg-btn" data-mode="describe">按描述</button>
+        </div>
+        <input type="text" id="speciesInput" placeholder="输入物种名（如英短、柯基）或外貌描述">
+        <button id="btnSearch" class="btn-primary">查询</button>
+      </div>
+      <div id="speciesResult"></div>
+    </section>
+
+    <!-- 店铺 -->
+    <section id="page-store" class="page">
+      <div class="card">
+        <div class="seg">
+          <button class="seg-btn active" data-mode="nearby">附近</button>
+          <button class="seg-btn" data-mode="all">全部</button>
+        </div>
+        <div id="storeList"></div>
+      </div>
+      <div id="storeDetail"></div>
+    </section>
+
+    <!-- 我的 -->
+    <section id="page-mine" class="page">
+      <div class="card" id="loginBox">
+        <h2>登录</h2>
+        <input type="text" id="usernameInput" placeholder="输入用户名">
+        <button id="btnLogin" class="btn-primary">登录</button>
+      </div>
+      <div class="card hidden" id="favBox">
+        <h2>我的收藏</h2>
+        <div id="favList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

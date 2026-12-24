@@ -1,0 +1,20 @@
+<view class="container">
+  <view class="card">
+    <view class="section-title">上传宠物图片</view>
+    <view class="upload-box" bindtap="chooseImage">
+      <image wx:if="{{imagePath}}" src="{{imagePath}}" mode="aspectFill" class="preview" />
+      <view wx:else class="placeholder">点击选择猫狗照片</view>
+    </view>
+    <button class="btn-primary" bindtap="recognize" loading="{{loading}}" disabled="{{loading}}">开始识别</button>
+  </view>
+
+  <view class="card" wx:if="{{species}}">
+    <view class="section-title">识别物种：{{species}}</view>
+    <view wx:if="{{confidence}}" class="text-muted">置信度 {{confidence}}</view>
+  </view>
+
+  <view class="card" wx:if="{{resultText}}">
+    <view class="section-title">详细介绍</view>
+    <text class="result-text" user-select>{{resultText}}</text>
+  </view>
+</view>

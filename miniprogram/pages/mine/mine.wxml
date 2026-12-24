@@ -1,0 +1,20 @@
+<view class="container">
+  <view class="card" wx:if="{{!loggedIn}}">
+    <view class="section-title">登录</view>
+    <view class="text-muted">登录后可收藏物种和宠物</view>
+    <button class="btn-primary" bindtap="login">微信一键登录</button>
+  </view>
+
+  <block wx:if="{{loggedIn}}">
+    <view class="section-title">我的收藏（{{favorites.length}}）</view>
+    <view wx:if="{{!favorites.length && !loading}}" class="text-muted">暂无收藏</view>
+    <view class="fav card" wx:for="{{favorites}}" wx:key="id">
+      <image wx:if="{{item.image_url}}" src="{{item.image_url}}" mode="aspectFill" class="fav-img" />
+      <view class="fav-info">
+        <view class="fav-name">{{item.name}}</view>
+        <view class="text-muted">{{item.target_type === 1 ? '物种' : '宠物'}}</view>
+      </view>
+      <button class="btn-remove" size="mini" bindtap="remove" data-type="{{item.target_type}}" data-id="{{item.target_id}}">取消</button>
+    </view>
+  </block>
+</view>

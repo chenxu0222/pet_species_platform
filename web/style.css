@@ -1,0 +1,136 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f5f6f8;
+  color: #333;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 56px;
+  background: #4A90D9;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.brand { font-size: 18px; font-weight: 700; }
+.tabs { display: flex; gap: 4px; }
+.tab {
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.85);
+  padding: 8px 14px;
+  font-size: 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tab.active { background: rgba(255,255,255,0.22); color: #fff; font-weight: 600; }
+
+.container { max-width: 720px; margin: 20px auto; padding: 0 16px; }
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.card h2 { margin: 0 0 14px; font-size: 17px; }
+.card h3 { margin: 0 0 10px; }
+
+.page { display: none; }
+.page.active { display: block; }
+.hidden { display: none !important; }
+
+input[type="text"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+input[type="file"] { margin-bottom: 12px; }
+
+.btn-primary {
+  width: 100%;
+  padding: 11px;
+  background: #4A90D9;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.btn-primary:hover { background: #3d7ec4; }
+.btn-primary:disabled { background: #a9c6e8; cursor: not-allowed; }
+
+.seg { display: flex; background: #f0f0f0; border-radius: 8px; margin-bottom: 14px; padding: 3px; }
+.seg-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #666;
+}
+.seg-btn.active { background: #fff; color: #4A90D9; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+.preview { max-width: 100%; max-height: 300px; border-radius: 10px; margin-bottom: 12px; display: block; }
+.result-text { white-space: pre-wrap; line-height: 1.8; font-size: 15px; }
+
+/* 店铺 */
+.store-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.store-item:last-child { border-bottom: none; }
+.store-cover { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #eee; }
+.store-info { margin-left: 12px; flex: 1; }
+.store-name { font-weight: 600; font-size: 15px; }
+.store-sub { color: #999; font-size: 13px; margin-top: 3px; }
+.store-rating { color: #f5a623; }
+.store-dist { color: #4A90D9; margin-right: 10px; }
+
+/* 宠物卡片 */
+.pet-item { display: flex; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+.pet-img { width: 96px; height: 96px; border-radius: 8px; object-fit: cover; background: #eee; flex-shrink: 0; }
+.pet-info { margin-left: 12px; flex: 1; }
+.pet-name { font-weight: 600; }
+.pet-price { color: #e74c3c; font-weight: 700; margin: 4px 0; }
+.pet-comment { color: #666; font-size: 13px; line-height: 1.5; }
+.fav-btn {
+  margin-top: 8px;
+  padding: 5px 12px;
+  border: 1px solid #4A90D9;
+  color: #4A90D9;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.back-btn {
+  margin-top: 14px;
+  padding: 9px;
+  width: 100%;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #666;
+}
+
+/* 候选卡片 */
+.cand-item { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+.cand-img { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; background: #eee; flex-shrink: 0; }
+.cand-info { margin-left: 12px; flex: 1; }
+.cand-name { font-weight: 600; }
+.cand-desc { color: #999; font-size: 13px; margin-top: 3px; }
+
+.field { margin-bottom: 12px; line-height: 1.7; }
+.field .label { display: block; font-weight: 600; color: #4A90D9; margin-bottom: 3px; }
+
+.empty { color: #999; text-align: center; padding: 20px; }
