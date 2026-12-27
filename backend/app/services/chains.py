@@ -32,3 +32,20 @@ describe_chain = (
     | chat_llm.bind(temperature=0.3, response_format={"type": "json_object"})
     | StrOutputParser()
 )
+
+# ---- 通用问答链（RAGAS 评测用：仅依据检索上下文作答） ----
+QA_TEMPLATE = """你是一名专业的宠物知识助手。请仅依据下面提供的参考资料回答问题，若资料不足请如实说明。
+
+参考资料：
+{context}
+
+问题：
+{question}
+
+回答："""
+
+qa_chain = (
+    ChatPromptTemplate.from_template(QA_TEMPLATE)
+    | chat_llm
+    | StrOutputParser()
+)

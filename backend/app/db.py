@@ -24,5 +24,5 @@ def get_db():
         db.close()
 
 
-# Redis（Redis Stack，含 RedisSearch；统一 decode_responses=True）
+# Redis（仅缓存：token / 识别结果 / 名称查询；统一 decode_responses=True）
 redis_client = redis.Redis.from_url(settings.redis_url, decode_responses=True)

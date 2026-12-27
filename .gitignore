@@ -10,6 +10,8 @@ venv/
 
 # ===== 运行时产物 =====
 backend/uploads/
+backend/chroma/
+backend/ragas_result.json
 
 # ===== IDE =====
 .idea/

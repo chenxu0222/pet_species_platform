@@ -79,17 +79,17 @@ CREATE TABLE IF NOT EXISTS `store_pets` (
   KEY `idx_species` (`species_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='店铺在售宠物表';
 
--- ============ RAG 分块表（向量本体存 RedisSearch） ============
+-- ============ RAG 分块表（向量本体存 Chroma） ============
 CREATE TABLE IF NOT EXISTS `rag_chunks` (
   `id`           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `species_id`   BIGINT UNSIGNED NOT NULL,
   `chunk_type`   VARCHAR(30)  NOT NULL COMMENT 'appearance/characteristics/habits/suitable_owner/care',
   `chunk_text`   TEXT         NOT NULL COMMENT '向量化的原文',
-  `redis_key`    VARCHAR(100) COMMENT 'RedisSearch 中对应的 doc key',
+  `chroma_id`    VARCHAR(100) COMMENT 'Chroma 中对应的向量 id（= 本表自增 id）',
   `chunk_index`  INT NOT NULL DEFAULT 0,
   `created_at`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY `idx_species` (`species_id`),
-  UNIQUE KEY `uk_redis_key` (`redis_key`)
+  UNIQUE KEY `uk_chroma_id` (`chroma_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='RAG 分块底账';
 
 -- ============ 收藏表 ============

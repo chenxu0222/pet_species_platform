@@ -1,0 +1,4 @@
+# 开发/评测依赖（不进入生产镜像），供 scripts/eval_ragas.py 使用。
+# 安装：pip install -r requirements-dev.txt
+ragas~=0.2.0
+datasets

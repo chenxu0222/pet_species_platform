@@ -90,7 +90,7 @@ class RagChunk(Base):
     species_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     chunk_type: Mapped[str] = mapped_column(String(30), nullable=False)
     chunk_text: Mapped[str] = mapped_column(Text, nullable=False)
-    redis_key: Mapped[str] = mapped_column(String(100), unique=True, nullable=True)
+    chroma_id: Mapped[str] = mapped_column(String(100), unique=True, nullable=True)
     chunk_index: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 

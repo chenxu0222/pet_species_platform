@@ -320,9 +320,17 @@ STORE_PETS = [
 
 
 def seed(db: Session) -> None:
-    # 物种
+    # 物种（幂等：同名已存在则复用其 id，不重复插入）
     name_to_id = {}
     for s in SPECIES:
+        existing = (
+            db.query(Species)
+            .filter(Species.species_name == s["species_name"])
+            .first()
+        )
+        if existing:
+            name_to_id[s["species_name"]] = existing.id
+            continue
         obj = Species(**s)
         db.add(obj)
         db.flush()
@@ -331,18 +339,30 @@ def seed(db: Session) -> None:
         db.add(SpeciesImage(species_id=obj.id, image_url=s["image_url"],
                             image_desc=s["species_name"], is_cover=1, sort_order=0))
 
-    # 宠物店
+    # 宠物店（幂等：按店名去重）
     store_ids = []
     for st in STORES:
+        existing = db.query(PetStore).filter(PetStore.name == st["name"]).first()
+        if existing:
+            store_ids.append(existing.id)
+            continue
         obj = PetStore(**st)
         db.add(obj)
         db.flush()
         store_ids.append(obj.id)
 
-    # 店铺宠物
+    # 店铺宠物（幂等：按 store_id + pet_name 去重）
     for store_idx, p in STORE_PETS:
+        store_id = store_ids[store_idx]
+        existing = (
+            db.query(StorePet)
+            .filter(StorePet.store_id == store_id, StorePet.pet_name == p["pet_name"])
+            .first()
+        )
+        if existing:
+            continue
         db.add(StorePet(
-            store_id=store_ids[store_idx],
+            store_id=store_id,
             species_id=name_to_id.get(p["species_name"]),
             pet_name=p["pet_name"], age=p["age"], gender=p["gender"],
             price=p["price"], image_urls=p["image_urls"],
@@ -350,7 +370,8 @@ def seed(db: Session) -> None:
         ))
 
     db.commit()
-    print(f"完成：物种 {len(SPECIES)} 个，宠物店 {len(STORES)} 家，店铺宠物 {len(STORE_PETS)} 只")
+    print(f"完成：物种 {len(SPECIES)} 个，宠物店 {len(STORES)} 家，"
+          f"店铺宠物 {len(STORE_PETS)} 只（已存在则跳过）")
 
 
 if __name__ == "__main__":

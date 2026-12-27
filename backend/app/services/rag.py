@@ -1,83 +1,82 @@
-"""RedisSearch 向量库：索引创建 + 写入 + KNN 检索。"""
-import numpy as np
-from redis.commands.search.field import (
-    NumericField, TagField, TextField, VectorField,
-)
-from redis.commands.search.indexDefinition import IndexDefinition, IndexType
-from redis.commands.search.query import Query
+"""Chroma 向量库：集合初始化 + 写入 + 检索。
+
+向量本体改为本地持久化的 Chroma（PersistentClient），落盘到
+settings.chroma_persist_dir，不再依赖 RedisSearch。检索返回的
+score 为余弦距离（1 - 余弦相似度），值越小越相似。
+"""
+from __future__ import annotations
+
+import os
+
+import chromadb
 
 from app.config import settings
-from app.db import redis_client
+
+# 关闭 Chroma 遥测，避免向外部上报使用情况
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
+
+_client: chromadb.PersistentClient | None = None
+_collection = None
 
 
-def ensure_index() -> None:
-    """若索引不存在则创建（HNSW，COSINE，1536 维）。"""
-    try:
-        redis_client.ft(settings.rag_index).info()
-        return
-    except Exception:
-        pass
-
-    schema = (
-        TextField("text"),
-        NumericField("species_id"),
-        TagField("chunk_type"),
-        VectorField(
-            "embedding",
-            "HNSW",
-            {
-                "TYPE": "FLOAT32",
-                "DIM": settings.embedding_dim,
-                "DISTANCE_METRIC": "COSINE",
-                "INITIAL_CAP": 2000,
-                "M": 16,
-                "EF_CONSTRUCTION": 200,
-            },
-        ),
-    )
-    redis_client.ft(settings.rag_index).create_index(
-        schema,
-        definition=IndexDefinition(prefix=[settings.rag_doc_prefix]),
-    )
+def _get_collection():
+    """懒加载 Chroma 集合（进程内单例，避免每次请求重建客户端）。"""
+    global _client, _collection
+    if _collection is None:
+        _client = chromadb.PersistentClient(path=settings.chroma_persist_dir)
+        _collection = _client.get_or_create_collection(
+            name=settings.chroma_collection,
+            metadata={"hnsw:space": "cosine"},
+        )
+    return _collection
 
 
-def _vec_bytes(embedding: list[float]) -> bytes:
-    return np.array(embedding, dtype=np.float32).tobytes()
+def ensure_collection() -> None:
+    """初始化集合（若不存在则创建）。"""
+    _get_collection()
 
 
 def index_chunk(
-    redis_key: str, species_id: int, chunk_type: str, text: str, embedding: list[float]
+    chunk_id: int, species_id: int, chunk_type: str, text: str, embedding: list[float]
 ) -> None:
-    """写入一条向量文档（HSET 到 rag:* 前缀 key）。"""
-    redis_client.hset(
-        redis_key,
-        mapping={
-            "text": text,
-            "species_id": species_id,
-            "chunk_type": chunk_type,
-            "embedding": _vec_bytes(embedding),
-        },
+    """写入（upsert）一条向量文档，id 复用数据库 RagChunk 自增 id。"""
+    coll = _get_collection()
+    coll.upsert(
+        ids=[str(chunk_id)],
+        embeddings=[embedding],
+        metadatas=[{"species_id": species_id, "chunk_type": chunk_type}],
+        documents=[text],
     )
+
+
+def delete_chunk(chunk_id: int) -> None:
+    """从 Chroma 删除一条向量文档（存在则删，不存在忽略）。"""
+    coll = _get_collection()
+    coll.delete(ids=[str(chunk_id)])
 
 
 def search(embedding: list[float], top_k: int | None = None) -> list[dict]:
     """KNN 检索，返回 [{species_id, chunk_type, text, score}]（score 升序=越相似）。"""
     top_k = top_k or settings.rag_top_k
-    q = (
-        Query(f"(*)=>[KNN {top_k} @embedding $vec AS score]")
-        .return_fields("species_id", "chunk_type", "text", "score")
-        .sort_by("score")
-        .dialect(2)
+    coll = _get_collection()
+    res = coll.query(
+        query_embeddings=[embedding],
+        n_results=top_k,
+        include=["metadatas", "documents", "distances"],
     )
-    res = redis_client.ft(settings.rag_index).search(
-        q, query_params={"vec": _vec_bytes(embedding)}
-    )
-    return [
-        {
-            "species_id": int(d.species_id),
-            "chunk_type": d.chunk_type,
-            "text": d.text,
-            "score": float(d.score),
-        }
-        for d in res.docs
-    ]
+
+    metadatas = (res.get("metadatas") or [[]])[0]
+    documents = (res.get("documents") or [[]])[0]
+    distances = (res.get("distances") or [[]])[0]
+
+    hits = []
+    for meta, text, dist in zip(metadatas, documents, distances):
+        hits.append(
+            {
+                "species_id": int(meta["species_id"]),
+                "chunk_type": meta["chunk_type"],
+                "text": text,
+                "score": float(dist),
+            }
+        )
+    return hits

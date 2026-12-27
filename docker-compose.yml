@@ -19,7 +19,8 @@ services:
       retries: 20
 
   redis:
-    image: redis/redis-stack-server:latest
+    # 仅作缓存（token / 识别结果 / 名称查询），不再需要 RedisSearch 模块
+    image: redis:7-alpine
     container_name: pet-redis
     ports:
       # 避免与宿主机其它 Redis 冲突，改用 6380 暴露
@@ -38,6 +39,7 @@ services:
       # 容器内通过服务名访问 mysql/redis（覆盖 .env 里的 127.0.0.1）
       MYSQL_DSN: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-123456}@mysql:3306/pet_species?charset=utf8mb4
       REDIS_URL: redis://redis:6379/0
+      CHROMA_PERSIST_DIR: /app/chroma
       UPLOAD_DIR: /app/uploads
     ports:
       - "8000:8000"
@@ -48,8 +50,10 @@ services:
         condition: service_started
     volumes:
       - uploads_data:/app/uploads
+      - chroma_data:/app/chroma
 
 volumes:
   mysql_data:
   redis_data:
   uploads_data:
+  chroma_data:

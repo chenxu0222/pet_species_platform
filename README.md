@@ -1,6 +1,6 @@
 # 猫狗识别物种 + 宠物店展示平台
 
-微信小程序 + FastAPI 后端。图片识别用 DeepSeek `deepseek-v4-flash-vision-exp`，向量化用阿里云百炼 `text-embedding-v3`，向量检索用 Redis RedisSearch，关系数据存 MySQL，识别结果流式返回。
+微信小程序 + FastAPI 后端。图片识别用 DeepSeek `deepseek-v4-flash-vision-exp`，向量化用阿里云百炼 `text-embedding-v3`，向量检索用 Chroma 本地持久化向量库，关系数据存 MySQL，识别结果流式返回。
 
 ## 目录结构
 
@@ -28,13 +28,15 @@ pet-species-platform/
 ## 环境准备
 
 1. **MySQL 8**：`mysql -u root -p < backend/scripts/init_db.sql`
-2. **Redis Stack**（含 RedisSearch 模块）：
+2. **Redis**（仅缓存，普通版即可）：
    ```bash
-   docker run -d --name redis-stack -p 6379:6379 redis/redis-stack-server:latest
+   docker run -d --name redis -p 6379:6379 redis:7-alpine
    ```
 3. **API Key**（两个都需要）：
    - `DASHSCOPE_API_KEY`：阿里云百炼（开通 text-embedding-v3）
    - `DEEPSEEK_API_KEY`：DeepSeek 平台
+
+> 向量库使用 Chroma 本地持久化（默认 `backend/chroma/`），无需额外部署向量数据库。
 
 ## 配置
 
@@ -57,7 +59,7 @@ cd backend
 pip install -r requirements.txt
 
 python -m scripts.seed_data     # 1. 灌示例数据（需 MySQL 已建表）
-python -m scripts.build_rag     # 2. 向量化建库（需 Redis Stack + 百炼 key）
+python -m scripts.build_rag     # 2. 向量化建库（需百炼 key，写入 Chroma）
 
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
@@ -85,4 +87,16 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 - 物种/宠物图片 `image_url` 目前为占位图，替换成真实图片 URL 即可。
 - 宠物店坐标为上海示例，可改 `scripts/seed_data.py` 中的经纬度。
-- 识别流程：上传 → DeepSeek 视觉识别 → 百炼向量化 → RedisSearch KNN 检索 → DeepSeek 流式生成。
+- 识别流程：上传 → DeepSeek 视觉识别 → 百炼向量化 → Chroma KNN 检索 → DeepSeek 流式生成。
+
+## RAGAS 评测
+
+对「检索 + 生成」管线打分的离线脚本，指标为 `faithfulness`、`answer_relevancy`、`context_precision`、`context_recall`：
+
+```bash
+cd backend
+pip install -r requirements-dev.txt  # 仅评测依赖（ragas / datasets），一次即可
+python -m scripts.eval_ragas         # 需先 seed_data + build_rag，结果打印并写入 ragas_result.json
+```
+
+测试集与参考答案写在 `scripts/eval_ragas.py` 的 `TEST_SET` 中，可按需增删。

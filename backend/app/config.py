@@ -11,13 +11,16 @@ try:
 except ImportError:
     pass
 
+# backend 目录（用于把相对路径锚定到固定位置，避免受启动 cwd 影响）
+_BACKEND_DIR = Path(__file__).resolve().parent.parent
+
 
 @dataclass(frozen=True)
 class Settings:
     # MySQL（连接串含密码，禁止硬编码，须通过环境变量或 backend/.env 提供）
     mysql_dsn: str = os.getenv("MYSQL_DSN", "")
 
-    # Redis（Redis Stack，含 RedisSearch）
+    # Redis（仅用于 token / 结果缓存，不再承载向量）
     redis_url: str = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
 
     # 阿里云百炼（text-embedding-v3）
@@ -36,9 +39,9 @@ class Settings:
     wx_appid: str = os.getenv("WX_APPID", "")
     wx_secret: str = os.getenv("WX_SECRET", "")
 
-    # RedisSearch 索引
-    rag_index: str = "species_idx"
-    rag_doc_prefix: str = "rag:"
+    # Chroma 向量库（本地持久化，替代 RedisSearch）
+    chroma_persist_dir: str = os.getenv("CHROMA_PERSIST_DIR", str(_BACKEND_DIR / "chroma"))
+    chroma_collection: str = os.getenv("CHROMA_COLLECTION", "species_chunks")
 
     # 检索
     rag_top_k: int = 5
